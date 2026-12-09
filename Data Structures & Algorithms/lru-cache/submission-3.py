@@ -1,0 +1,43 @@
+class ListNode:
+    def __init__(self, key, value):
+        self.key = key
+        self.value = value
+        self.next = None
+        self.prev = None
+
+class LRUCache:
+
+    def __init__(self, capacity: int):
+        self.capacity = capacity
+        self.head, self.tail = ListNode(0, 0), ListNode(0, 0)
+        self.head.next, self.tail.prev = self.tail, self.head
+        self.cache = {}
+        
+
+    def get(self, key: int) -> int:
+        if key in self.cache:
+            self.remove(self.cache[key])
+            self.insert(self.cache[key])
+            return self.cache[key].value
+        return -1
+    
+    def remove(self, node):
+        prev = node.prev
+        next = node.next
+        prev.next, next.prev = next, prev
+    def insert(self, node):
+        prev, next = self.tail.prev, self.tail
+        prev.next = next.prev = node
+        node.next, node.prev = next, prev
+
+    def put(self, key: int, value: int) -> None:
+        if key in self.cache:
+            self.remove(self.cache[key])
+        self.cache[key] = ListNode(key, value)
+        self.insert(self.cache[key])
+        if len(self.cache) > self.capacity:
+            lru = self.head.next
+            self.remove(lru)
+            del self.cache[lru.key]
+        
+        
